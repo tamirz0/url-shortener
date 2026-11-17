@@ -30,6 +30,9 @@ class ShortUrlServiceTest {
     @Mock
     private TokenGenerator tokenGenerator;
 
+    @Mock
+    private ShortUrlAccessUpdater shortUrlAccessUpdater;
+
     private final String defaultShortCode = "gog999";
 
     @Test
@@ -56,6 +59,7 @@ class ShortUrlServiceTest {
     void getShortUrl_whenShortCodeExists_shouldReturnShortUrl() {
         ShortUrl shortUrl = getMockedShortUrl();
         Mockito.when(shortUrlRepository.findByShortCode(defaultShortCode)).thenReturn(Optional.of(shortUrl));
+        Mockito.doNothing().when(shortUrlAccessUpdater).updateLastAccessedAt(Mockito.any());
 
         ShortUrl result = shortUrlService.getShortUrl(defaultShortCode).orElse(null);
         assertThat(result).isNotNull().isEqualTo(shortUrl);

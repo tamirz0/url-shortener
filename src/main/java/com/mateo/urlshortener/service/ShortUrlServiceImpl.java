@@ -17,16 +17,20 @@ class ShortUrlServiceImpl implements ShortUrlService {
 
     private final ShortUrlRepository shortUrlRepository;
     private final TokenGenerator tokenGenerator;
+    private final ShortUrlAccessUpdater shortUrlAccessUpdater;
 
 
-    public ShortUrlServiceImpl(ShortUrlRepository shortUrlRepository, TokenGenerator tokenGenerator) {
+    public ShortUrlServiceImpl(ShortUrlRepository shortUrlRepository, TokenGenerator tokenGenerator, ShortUrlAccessUpdater shortUrlAccessUpdater) {
         this.shortUrlRepository = shortUrlRepository;
         this.tokenGenerator = tokenGenerator;
+        this.shortUrlAccessUpdater = shortUrlAccessUpdater;
     }
 
     @Override
     public Optional<ShortUrl> getShortUrl(String shortCode) {
-        return shortUrlRepository.findByShortCode(shortCode);
+        var optionalShortUrl = shortUrlRepository.findByShortCode(shortCode);
+        optionalShortUrl.ifPresent(s -> shortUrlAccessUpdater.updateLastAccessedAt(s.id()));
+        return optionalShortUrl;
     }
 
     @Override
@@ -54,7 +58,7 @@ class ShortUrlServiceImpl implements ShortUrlService {
         return PagedResponseMapper.toPagedResponse(page);
     }
 
-    //TODO
+    //TODO: Mejorar la validación y limpieza de la URL
     String cleanUrl(String url) {
         if (url.isEmpty() || !url.matches("^(http|https)://.*$")) {
             throw new IllegalArgumentException("Invalid Url");
