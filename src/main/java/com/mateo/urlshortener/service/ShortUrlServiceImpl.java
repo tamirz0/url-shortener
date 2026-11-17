@@ -31,7 +31,7 @@ class ShortUrlServiceImpl implements ShortUrlService {
 
     @Override
     public ShortUrl createShortUrl(String url) {
-        String cleanedUrl = cleanUrl(url);
+        String cleanedUrl = cleanUrl(url); // Throws IllegalArgumentException if invalid
         String shortCode = tokenGenerator.generate();
         ShortUrl shortUrl = new ShortUrl(null, cleanedUrl, shortCode, LocalDateTime.now(), null);
 
@@ -55,11 +55,11 @@ class ShortUrlServiceImpl implements ShortUrlService {
     }
 
     //TODO
-    private String cleanUrl(String url) {
-        if (url.equals(" ")) {
+    String cleanUrl(String url) {
+        if (url.isEmpty() || !url.matches("^(http|https)://.*$")) {
             throw new IllegalArgumentException("Invalid Url");
         }
-        return url.trim();
+        return url.trim().strip();
     }
 
 }
