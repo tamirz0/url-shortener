@@ -30,15 +30,15 @@ class ShortUrlServiceTest {
     @Mock
     private TokenGenerator tokenGenerator;
 
-    private final String defaultUrl = "https://google.com";
     private final String defaultShortCode = "gog999";
 
     @Test
     void createShortUrl_whenValidUrl_shouldCreateShortUrl() {
-        ShortUrl shortUrl = getMockedShortUrl(defaultShortCode);
+        ShortUrl shortUrl = getMockedShortUrl();
         mockTokenGenerator();
         Mockito.when(shortUrlRepository.save(Mockito.any())).thenReturn(shortUrl);
 
+        String defaultUrl = "https://google.com";
         ShortUrl result = shortUrlService.createShortUrl(defaultUrl);
         assertThat(result.url()).isEqualTo(defaultUrl);
     }
@@ -54,7 +54,7 @@ class ShortUrlServiceTest {
 
     @Test
     void getShortUrl_whenShortCodeExists_shouldReturnShortUrl() {
-        ShortUrl shortUrl = getMockedShortUrl(defaultShortCode);
+        ShortUrl shortUrl = getMockedShortUrl();
         Mockito.when(shortUrlRepository.findByShortCode(defaultShortCode)).thenReturn(Optional.of(shortUrl));
 
         ShortUrl result = shortUrlService.getShortUrl(defaultShortCode).orElse(null);
@@ -71,7 +71,7 @@ class ShortUrlServiceTest {
 
     @Test
     void deleteShortUrl_whenShortCodeExists_shouldDeleteShortUrl() {
-        ShortUrl shortUrl = getMockedShortUrl(defaultShortCode);
+        ShortUrl shortUrl = getMockedShortUrl();
         Mockito.when(shortUrlRepository.findByShortCode(defaultShortCode)).thenReturn(Optional.of(shortUrl));
 
         shortUrlService.deleteShortUrl(defaultShortCode);
@@ -131,8 +131,8 @@ class ShortUrlServiceTest {
         );
     }
 
-    private ShortUrl getMockedShortUrl(String shortCode) {
-        return new ShortUrl(null, "https://google.com", shortCode, null, null);
+    private ShortUrl getMockedShortUrl() {
+        return new ShortUrl(null, "https://google.com", defaultShortCode, null, null);
     }
 
     private void mockTokenGenerator() {
